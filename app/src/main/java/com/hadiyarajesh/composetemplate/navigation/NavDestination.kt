@@ -9,6 +9,12 @@ import kotlinx.serialization.Serializable
  */
 sealed interface NavDestination {
     @Serializable
+    data object Input : NavDestination
+
+    @Serializable
+    data object History : NavDestination
+
+    @Serializable
     data object Home : NavDestination
 
     @Serializable

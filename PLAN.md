@@ -1,12 +1,18 @@
 Role: You are an Expert Android Developer specializing in modern Jetpack Compose and Room Database architecture.
 
 Project Context:
-I am building a lightning-fast "Time and Money Tracker" Android app.
-Crucial Context: This app does not behave like a normal app. It is triggered instantly via a background Accessibility Service when I press a physical hardware button on my phone. Therefore, the UI must act like a fast "Quick Settings" overlay or a Bottom Sheet. The user should be able to press the physical button, instantly log a time/money entry, hit save, and the app should close itself immediately so they can return to whatever they were doing.
+I am building a lightning-fast "Time and Money Tracker" Android app. It is triggered instantly via a background Accessibility Service when I press a physical hardware button on my phone.
+
+App Structure:
+The app has exactly 2 screens:
+
+Input Form (Default Screen): A fast "Quick Settings" style overlay or Bottom Sheet to log data. It must have a button to navigate to the View Data screen.
+
+View Data Screen: A full-screen or large bottom sheet UI to view historical data, grouped by Day.
 
 Tech Stack:
 
-UI: Jetpack Compose (Material 3)
+UI: Jetpack Compose (Material 3) + Compose Navigation
 
 Database: Room (Local SQLite)
 
@@ -18,39 +24,53 @@ Please write the code for this app step-by-step, following this exact implementa
 
 Phase 1: Database Layer (Room)
 
-Create a TrackerEntity data class. It needs: id (Primary Key, auto-generate), type (Enum: TIME or MONEY), amount (Double), note (String, optional), and timestamp (Long).
+Create a TrackerEntity data class. Since Time and Money have different fields, make a unified table with nullable fields based on the type:
 
-Create a TrackerDao interface with functions to insertLog() and getAllLogs() (returning a Flow).
+id (PrimaryKey, auto-generate)
 
-Create the TrackerDatabase abstract class to initialize Room.
+type (Enum: TIME or MONEY)
 
-Create a simple TrackerRepository to abstract the DAO.
+timestamp (Long - exact time of entry, used to group data by day)
+
+Money Fields: amount (Double?), paymentMode (Enum: CASH or ONLINE?)
+
+Time Fields: hourBlock (String?, e.g., "09:00 - 10:00"), activity (String?)
+
+Create a TrackerDao with: insertLog(), and getAllLogs() returning a Flow<List<TrackerEntity>> ordered by timestamp descending.
+
+Create the TrackerDatabase and a TrackerRepository.
 
 Phase 2: State Management (ViewModel)
 
 Create a TrackerViewModel.
 
-It should manage the UI state for the input screen (currently selected type, entered amount, entered note).
+Form State: Manage states for selectedType (Time/Money), amount, paymentMode, hourBlock, and activity.
 
-Create a function to save the entry to the database via Coroutines and reset the UI state.
+View State: Create a Kotlin Flow that collects getAllLogs() from the repo and maps it into a grouped data structure (e.g., Map<LocalDate, List<TrackerEntity>>) so the UI can easily display data day-by-day.
 
-Phase 3: The "Quick Input" UI (Jetpack Compose)
+Create a function to save the entry and clear the form.
 
-The main screen should look like a sleek Bottom Sheet or a floating Card overlay.
+Phase 3: The Input Form UI (Jetpack Compose)
 
-At the top, a toggle switch or two prominent buttons to select between "Time" and "Money".
+The main screen is a quick-input Card/Bottom Sheet.
 
-A large, auto-focused numeric text field for the Amount.
+Top Segmented Button / Toggle: Select "Time" or "Money".
 
-A smaller text field for an optional Note.
+If Money is selected UI: Show a numeric text field for Amount, and a toggle/row for Payment Mode (Cash/Online).
 
-A "Save" button.
+If Time is selected UI: Show a dropdown or text field for the 1-Hour Block, and a text field for the Activity description.
 
-Critical UX: When "Save" is pressed, the ViewModel should save the data, and the Compose screen should trigger an Activity finish() to immediately close the app.
+A "Save" button. Critical UX: When Save is pressed, save the data and trigger an Activity finish() to instantly close the app.
 
-Phase 4: The History UI (Optional/Later)
+A "View History" button to navigate to the 2nd page.
 
-A simple list screen (LazyColumn) that reads the Flow from the database and displays past entries, formatted nicely by date.
+Phase 4: The Data View UI (Jetpack Compose)
+
+A LazyColumn to display the history.
+
+Group by Day: Each Day should be its own section/card (e.g., "May 1, 2026"). Days are completely independent.
+
+Inside a Day section, split the view into two sub-lists: "Money Spent" (showing Amount + Mode) and "Time Logged" (showing Hour block + Activity).
 
 Instructions for the AI:
-Do not give me everything in one massive block of code. Please start by giving me the Gradle dependencies I need to add for Room and Compose Navigation, and then write the code for Phase 1. Wait for me to confirm before moving to Phase 2.
+Do not give me everything in one massive block of code. Please start by giving me the Gradle dependencies I need to add for Room and Compose Navigation, and then write the code for Phase 1 (The Database). Wait for me to confirm before moving to Phase 2.

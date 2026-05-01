@@ -5,7 +5,9 @@ import androidx.room.Room
 import com.hadiyarajesh.composetemplate.R
 import com.hadiyarajesh.composetemplate.data.database.AppDatabase
 import com.hadiyarajesh.composetemplate.data.database.DatabaseInitializer
+import com.hadiyarajesh.composetemplate.data.database.TrackerDatabase
 import com.hadiyarajesh.composetemplate.data.database.dao.ImageDao
+import com.hadiyarajesh.composetemplate.data.database.dao.TrackerDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -48,5 +50,21 @@ object DatabaseModule {
 
     @Singleton
     @Provides
+    fun provideTrackerDatabase(
+        @ApplicationContext context: Context
+    ): TrackerDatabase {
+        return Room.databaseBuilder(
+            context.applicationContext,
+            TrackerDatabase::class.java,
+            "tracker_db"
+        ).build()
+    }
+
+    @Singleton
+    @Provides
     fun provideMessageDao(appDatabase: AppDatabase): ImageDao = appDatabase.imageDao()
+
+    @Singleton
+    @Provides
+    fun provideTrackerDao(trackerDatabase: TrackerDatabase): TrackerDao = trackerDatabase.trackerDao()
 }

@@ -2,6 +2,8 @@ package com.hadiyarajesh.composetemplate.di
 
 import com.hadiyarajesh.composetemplate.data.repository.HomeRepository
 import com.hadiyarajesh.composetemplate.data.repository.HomeRepositoryImpl
+import com.hadiyarajesh.composetemplate.data.repository.TrackerRepository
+import com.hadiyarajesh.composetemplate.data.repository.TrackerRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -21,4 +23,7 @@ import dagger.hilt.android.components.ViewModelComponent
 abstract class RepositoryModule {
     @Binds
     abstract fun bindHomeRepository(homeRepositoryImpl: HomeRepositoryImpl): HomeRepository
+
+    @Binds
+    abstract fun bindTrackerRepository(trackerRepositoryImpl: TrackerRepositoryImpl): TrackerRepository
 }

@@ -5,16 +5,12 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
-import com.hadiyarajesh.composetemplate.data.database.entity.Image
 import com.hadiyarajesh.composetemplate.ui.components.reverseSlideIntoContainerAnimation
 import com.hadiyarajesh.composetemplate.ui.components.reverseSlideOutOfContainerAnimation
 import com.hadiyarajesh.composetemplate.ui.components.slideIntoContainerAnimation
 import com.hadiyarajesh.composetemplate.ui.components.slideOutOfContainerAnimation
-import com.hadiyarajesh.composetemplate.ui.detail.DetailScreenRoute
-import com.hadiyarajesh.composetemplate.ui.home.HomeScreenRoute
-import com.hadiyarajesh.composetemplate.utility.parcelableType
-import kotlin.reflect.typeOf
+import com.hadiyarajesh.composetemplate.ui.tracker.TrackerHistoryScreenRoute
+import com.hadiyarajesh.composetemplate.ui.tracker.TrackerInputScreenRoute
 
 @Composable
 fun AppNavigation(
@@ -24,26 +20,20 @@ fun AppNavigation(
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = NavDestination.Home
+        startDestination = NavDestination.Input
     ) {
-        composable<NavDestination.Home>(
+        composable<NavDestination.Input>(
             enterTransition = { slideIntoContainerAnimation() },
             exitTransition = { slideOutOfContainerAnimation() }
         ) {
-            HomeScreenRoute(navController = navController)
+            TrackerInputScreenRoute(navController = navController)
         }
 
-        composable<NavDestination.Detail>(
-            typeMap = mapOf(typeOf<Image>() to parcelableType<Image>()),
+        composable<NavDestination.History>(
             enterTransition = { reverseSlideIntoContainerAnimation() },
             exitTransition = { reverseSlideOutOfContainerAnimation() }
-        ) { backStackEntry ->
-            val detail = backStackEntry.toRoute<NavDestination.Detail>()
-
-            DetailScreenRoute(
-                navController = navController,
-                image = detail.image
-            )
+        ) {
+            TrackerHistoryScreenRoute(navController = navController)
         }
     }
 }
