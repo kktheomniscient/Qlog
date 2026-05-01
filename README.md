@@ -1,44 +1,63 @@
-# Compose Template
+# Qlog
 
-This template repository provides a quick start for creating new Android apps using [Jetpack Compose](https://developer.android.com/jetpack/compose) as the UI framework and following the [MVVM architecture pattern](https://developer.android.com/topic/architecture).
+Qlog is a lightning-fast "Time and Money Tracker" Android app built for one-handed, immediate logging. It is launched by an Accessibility Service bound to a Essential Key button on Nothing Phones so you can log an entry and instantly return to whatever you were doing.
 
-It includes the following popular libraries:
+## Highlights
 
-- [Hilt](https://dagger.dev/hilt) - Hilt is a dependency injection library for Android that reduces the boilerplate of doing manual dependency injection in your project.
-- [Room](https://developer.android.com/training/data-storage/room) - Room persistence library provides an abstraction layer over SQLite to allow fluent database access while harnessing the full power of SQLite.
-- [Retrofit](https://github.com/square/retrofit) - A type-safe HTTP client for Android and the JVM.
-- [Moshi](https://github.com/square/moshi) - A modern JSON library for Kotlin and Java.
-- [Coil](https://github.com/coil-kt/coil) - Image loading for Android backed by Kotlin Coroutines.
+- Quick-input bottom-sheet style UI with Time/Money toggle
+- Local persistence via Room
+- Simple MVVM architecture with Flow for reactive history
+- History view grouped by day with separate Money/Time sections
+- Debug-signed release builds for personal distribution
 
-## How to use
-To use this template, simply click on the **Use this template** button at the top (or fork the repository) and start building your app on top of it. 
-Make sure to update the package name and other app-specific details before building and deploying your app.
+## Tech Stack
 
-## CI/CD
+- Kotlin + Jetpack Compose (Material 3)
+- Room (SQLite)
+- Hilt (DI)
+- Compose Navigation
+- Coroutines + Flow
 
-This project includes built-in support for [GitHub Actions](https://github.com/features/actions) to
-automate builds, run unit tests, and ensure code quality.
-CI/CD workflows can be found in the `.github/workflows/` directory and can be customized based on
-your needs.
+## Project Structure
 
-## Unit Testing
+- app/src/main/java/.../ui/tracker: input + history screens
+- app/src/main/java/.../data: Room entities/DAO/database + repository
+- app/src/main/java/.../ui/tracker/TrackerViewModel: state + history grouping
 
-This project supports unit testing with the following features:
+## Build and Run
 
-- Kotlin and Android unit tests with JUnit5
-- Coroutine and Flow testing utilities
-- `StateFlow` testing support via the [Turbine](https://github.com/cashapp/turbine) library, for
-  testing UI state streams in a reactive manner.
+### Debug build
 
-## Annotation Processing
-This project uses [Kotlin Symbol Processing (KSP)](https://kotlinlang.org/docs/ksp-overview.html) for annotation processing, which provides faster build times compared to [KAPT](https://kotlinlang.org/docs/kapt.html).
+```
+./deploy.ps1
+```
 
-## Build and Configuration Caching
-This project also takes advantage of Gradle's [Build Cache](https://docs.gradle.org/current/userguide/build_cache.html) and [Configuration Cache](https://docs.gradle.org/current/userguide/configuration_cache.html) features to speed up builds and reduce build times.
-Note that these features may not always provide significant improvements in build times depending on the project structure and build complexity.
+### Release build (debug-signed)
 
-## Contribution
-Contributions to this project are welcome! If you encounter any problems or have suggestions for improvement, feel free to submit a pull request or open an issue.
+This project signs release builds with the debug keystore for personal use.
+
+```
+./deploy_final.ps1
+```
+
+The release APK is installed with:
+
+```
+adb install -r app\build\outputs\apk\release\app-release.apk
+```
+
+## App Icon and Name
+
+- App name: update `app_name` in app/src/main/res/values/strings.xml
+- Icons: adaptive icon config is in app/src/main/res/mipmap-anydpi-v26/
+- Density bitmaps are in app/src/main/res/mipmap-\*/
+
+## Notes
+
+- Works with the Essential Key on Nothing phones.
+- Release builds are debug-signed for local distribution only. For Play Store or public sharing, use a proper release keystore.
+- If the device already has a build signed with a different key, uninstall before installing a new APK.
 
 ## License
-This project is licensed under the [MIT License](https://github.com/hadiyarajesh/compose-template/blob/master/LICENSE).
+
+MIT - see LICENSE
